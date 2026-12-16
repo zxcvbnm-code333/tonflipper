@@ -1,0 +1,1407 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090810">
+<title>TON Flipper</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root {
+    --bg: #090810;
+    --panel: #151321;
+    --panel2: #1c192b;
+    --purple: #9564ff;
+    --purple2: #7040d9;
+    --text: #f5f2ff;
+    --muted: #89849b;
+    --border: rgba(255,255,255,.07);
+    --green: #6de0a5;
+    --red: #ff6d82;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(ellipse at 50% 0%, #21143b 0%, transparent 42%),
+        var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    max-width: 520px;
+    margin: auto;
+    min-height: 100vh;
+    padding: 22px 17px 105px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+}
+
+.brand span {
+    color: var(--purple);
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--green);
+    background: rgba(109,224,165,.08);
+    border: 1px solid rgba(109,224,165,.12);
+    border-radius: 30px;
+    padding: 8px 11px;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--green);
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+    animation: appear .2s ease;
+}
+
+@keyframes appear {
+    from {opacity:0; transform:translateY(5px)}
+    to {opacity:1; transform:translateY(0)}
+}
+
+.eyebrow {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: 27px;
+    margin: 8px 0 5px;
+    letter-spacing: -.7px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* HOME */
+
+.balance-card {
+    margin-top: 20px;
+    background: linear-gradient(140deg, #211936, #151321 70%);
+    border: 1px solid rgba(169,127,255,.18);
+    border-radius: 23px;
+    padding: 21px;
+    position: relative;
+    overflow: hidden;
+}
+
+.balance-card:after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    right: -85px;
+    top: -90px;
+    background: rgba(135,85,255,.12);
+    filter: blur(15px);
+}
+
+.balance-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.balance-value {
+    font-size: 34px;
+    font-weight: 800;
+    margin-top: 8px;
+    letter-spacing: -1px;
+}
+
+.balance-usd {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.balance-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.balance-bottom strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.fan-wrap {
+    height: 255px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 9px 0 3px;
+}
+
+.fan-glow {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    background: rgba(125,75,255,.18);
+    filter: blur(55px);
+    border-radius: 50%;
+}
+
+.fan {
+    width: 185px;
+    height: 185px;
+    position: relative;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #282338 0 12%, #090810 13% 17%, transparent 18%),
+        conic-gradient(from 0deg, #5e526e, #171420, #81708f, #171420, #5e526e);
+    border: 5px solid #383044;
+    box-shadow:
+        0 0 0 7px #171321,
+        0 0 35px rgba(139,91,255,.2),
+        inset 0 0 20px #000;
+}
+
+.fan:before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.12);
+}
+
+.fan-blades {
+    position: absolute;
+    inset: 19px;
+    border-radius: 50%;
+    animation: rotate 5s linear infinite;
+}
+
+@keyframes rotate {
+    to { transform: rotate(360deg); }
+}
+
+.blade {
+    position: absolute;
+    width: 39px;
+    height: 67px;
+    left: 50%;
+    top: 50%;
+    margin-left: -19px;
+    margin-top: -66px;
+    transform-origin: 50% 66px;
+    border-radius: 65% 35% 45% 45%;
+    background: linear-gradient(120deg, #b3a5c5, #53475f 55%, #25202f);
+    border: 1px solid rgba(255,255,255,.17);
+    box-shadow: inset -5px -5px 10px rgba(0,0,0,.4);
+}
+
+.blade:nth-child(2) {transform:rotate(60deg)}
+.blade:nth-child(3) {transform:rotate(120deg)}
+.blade:nth-child(4) {transform:rotate(180deg)}
+.blade:nth-child(5) {transform:rotate(240deg)}
+.blade:nth-child(6) {transform:rotate(300deg)}
+
+.fan-center {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    background: radial-gradient(circle at 35% 30%, #b8a6d9, #4a3b61 65%, #211a2d);
+    border: 3px solid #71617f;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 15px rgba(159,112,255,.35);
+}
+
+.power-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 15px;
+}
+
+.power-title {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.power-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.primary-button {
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+    padding: 15px;
+    background: linear-gradient(110deg, #9868ff, #7043d9);
+    color: white;
+    font-size: 14px;
+    font-weight: 750;
+    box-shadow: 0 7px 25px rgba(112,64,217,.2);
+}
+
+.secondary-button {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.home-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-top: 12px;
+}
+
+/* COMMON CARDS */
+
+.section-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 25px 0 13px;
+}
+
+.card {
+    background: linear-gradient(145deg, #1a1727, #12101b);
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 17px;
+    margin-bottom: 12px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.small {
+    font-size: 12px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+}
+
+/* SHOP */
+
+.miner-card {
+    background: linear-gradient(145deg, #1c192b, #12101b);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 13px;
+    overflow: hidden;
+}
+
+.miner-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.miner-art {
+    width: 79px;
+    height: 79px;
+    flex-shrink: 0;
+    border-radius: 17px;
+    background: radial-gradient(circle, #45316b, #191425 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(164,117,255,.16);
+}
+
+.mini-chip {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: 2px solid #9c83c5;
+    background: linear-gradient(145deg, #54436f, #211b2e);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 18px rgba(151,99,255,.2);
+}
+
+.mini-chip:after {
+    content: "TF";
+    font-size: 15px;
+    font-weight: 900;
+    color: #e4d7ff;
+    letter-spacing: 1px;
+}
+
+.miner-name {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.miner-price {
+    color: #c1a6ff;
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 7px;
+}
+
+.miner-description {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.miner-bottom {
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.quantity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.quantity button {
+    border: 1px solid var(--border);
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    color: white;
+    background: #282237;
+    font-size: 17px;
+}
+
+.quantity span {
+    font-weight: 750;
+    min-width: 12px;
+    text-align: center;
+}
+
+.buy-button {
+    border: 0;
+    border-radius: 11px;
+    padding: 11px 16px;
+    background: #8255e5;
+    color: white;
+    font-weight: 750;
+    font-size: 12px;
+}
+
+/* WALLET */
+
+.wallet-total {
+    background: linear-gradient(135deg, #30204e, #171323);
+    border: 1px solid rgba(158,112,255,.2);
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.wallet-total .number {
+    font-size: 29px;
+    font-weight: 850;
+    margin-top: 9px;
+}
+
+.wallet-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-top: 13px;
+}
+
+.field-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 14px 0 7px;
+}
+
+.field {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #0e0c16;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+
+.field:focus {
+    border-color: #8b60ed;
+}
+
+textarea.field {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.address-box {
+    word-break: break-all;
+    background: #0e0c16;
+    padding: 13px;
+    border-radius: 11px;
+    font-size: 12px;
+    color: #c5b2ed;
+    border: 1px solid var(--border);
+    margin-top: 10px;
+}
+
+.copy-button {
+    background: #292239;
+    color: white;
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 9px;
+    width: 100%;
+    font-size: 12px;
+}
+
+.notice {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+/* PROFILE */
+
+.avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 19px;
+    background: linear-gradient(140deg, #a277ff, #493078);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 900;
+}
+
+.profile-name {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.profile-id {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* SUPPORT */
+
+.support-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #30234c;
+    font-size: 22px;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: 10px 9px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(12,10,19,.94);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.nav-button {
+    border: 0;
+    background: transparent;
+    color: #777184;
+    border-radius: 12px;
+    padding: 8px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.nav-button .nav-icon {
+    font-size: 21px;
+    line-height: 24px;
+}
+
+.nav-button.active {
+    color: #bd9dff;
+    background: rgba(142,93,255,.1);
+}
+
+/* TOAST / MODAL */
+
+.toast {
+    position: fixed;
+    z-index: 100;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #272135;
+    border: 1px solid rgba(255,255,255,.1);
+    color: white;
+    padding: 12px 17px;
+    border-radius: 12px;
+    font-size: 12px;
+    max-width: 90%;
+    text-align: center;
+    display: none;
+    box-shadow: 0 10px 30px #0008;
+}
+
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0,0,0,.72);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-backdrop.show {
+    display: flex;
+}
+
+.modal {
+    width: 100%;
+    max-width: 390px;
+    background: #191624;
+    border: 1px solid var(--border);
+    border-radius: 21px;
+    padding: 20px;
+}
+
+.modal-title {
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.modal-close {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 24px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.admin-box {
+    border: 1px solid rgba(161,112,255,.25);
+    background: rgba(123,76,205,.08);
+    border-radius: 17px;
+    padding: 16px;
+    margin-top: 15px;
+}
+
+.admin-title {
+    color: #c3a7ff;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <header class="header">
+        <div class="brand">TON <span>FLIPPER</span></div>
+        <div class="status">
+            <span class="status-dot"></span>
+            SYSTEM ONLINE
+        </div>
+    </header>
+
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+        <div class="eyebrow">Облачный кластер</div>
+        <h1>Панель управления</h1>
+        <div class="subtitle">Состояние аккаунта и оборудования</div>
+
+        <div class="balance-card">
+            <div class="balance-label">Ваш баланс</div>
+            <div class="balance-value" id="home-balance">0.0000 TON</div>
+            <div class="balance-usd" id="home-usd">≈ $0.00</div>
+            <div class="balance-bottom">
+                <span>Статус аккаунта</span>
+                <strong>Активен</strong>
+            </div>
+        </div>
+
+        <div class="fan-wrap">
+            <div class="fan-glow"></div>
+            <div class="fan">
+                <div class="fan-blades">
+                    <div class="blade"></div>
+                    <div class="blade"></div>
+                    <div class="blade"></div>
+                    <div class="blade"></div>
+                    <div class="blade"></div>
+                    <div class="blade"></div>
+                </div>
+                <div class="fan-center"></div>
+            </div>
+        </div>
+
+        <div class="power-row">
+            <div>
+                <div class="power-title">Система</div>
+                <div style="font-weight:750;margin-top:5px">TON Flipper</div>
+            </div>
+            <div class="power-value">● ONLINE</div>
+        </div>
+
+        <div class="home-actions">
+            <button class="primary-button" onclick="showPage('shop')">Магазин</button>
+            <button class="secondary-button" onclick="showPage('wallet')">Кошелёк</button>
+        </div>
+
+        <div class="section-title">Ваши серверы</div>
+        <div class="card">
+            <div class="row">
+                <strong>Активное оборудование</strong>
+                <span id="miner-count" class="muted">0 шт.</span>
+            </div>
+            <div class="divider"></div>
+            <div class="muted small" id="home-miners">У вас пока нет приобретённых серверов.</div>
+        </div>
+    </section>
+
+    <!-- SHOP -->
+    <section class="page" id="page-shop">
+        <div class="eyebrow">Каталог оборудования</div>
+        <h1>Магазин</h1>
+        <div class="subtitle">Выберите подходящую модель сервера.</div>
+
+        <div id="miner-list"></div>
+
+        <div class="notice">
+            Покупка оборудования в текущей версии приложения является тестовой операцией. Реальный майнинг TON и гарантированная доходность здесь не заявляются.
+        </div>
+    </section>
+
+    <!-- WALLET -->
+    <section class="page" id="page-wallet">
+        <div class="eyebrow">Финансы</div>
+        <h1>Кошелёк</h1>
+        <div class="subtitle">Баланс и операции аккаунта</div>
+
+        <div class="wallet-total">
+            <div class="balance-label">Доступный баланс</div>
+            <div class="number" id="wallet-balance">0.0000 TON</div>
+            <div class="balance-usd" id="wallet-usd">≈ $0.00</div>
+        </div>
+
+        <div class="wallet-buttons">
+            <button class="primary-button" onclick="openModal('deposit-modal')">Пополнить</button>
+            <button class="secondary-button" onclick="openModal('withdraw-modal')">Вывести</button>
+        </div>
+
+        <div class="section-title">Адрес для пополнения</div>
+        <div class="card">
+            <div class="small muted">TON Wallet</div>
+            <div class="address-box" id="wallet-address">Загрузка адреса...</div>
+            <button class="copy-button" onclick="copyWallet()">Скопировать адрес</button>
+            <div class="notice">
+                Используйте только сеть TON. Зачисление производится после проверки фактической транзакции.
+            </div>
+        </div>
+
+        <div class="section-title">История операций</div>
+        <div class="card">
+            <div class="muted small">История операций появится здесь после подключения полного учёта транзакций.</div>
+        </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="page-profile">
+        <div class="eyebrow">Аккаунт</div>
+        <h1>Профиль</h1>
+        <div class="subtitle">Информация о вашем аккаунте</div>
+
+        <div class="card" style="margin-top:20px">
+            <div class="row" style="justify-content:flex-start">
+                <div class="avatar" id="profile-avatar">TF</div>
+                <div>
+                    <div class="profile-name" id="profile-name">Пользователь</div>
+                    <div class="profile-id" id="profile-id">ID: —</div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row">
+                <span class="muted small">Дней с нами</span>
+                <strong id="profile-days">1</strong>
+            </div>
+            <div class="divider"></div>
+            <div class="row">
+                <span class="muted small">Баланс</span>
+                <strong id="profile-balance">0 TON</strong>
+            </div>
+        </div>
+
+        <div class="section-title">Реферальная программа</div>
+        <div class="card">
+            <div style="font-weight:800">Приглашайте друзей</div>
+            <div class="muted small" style="margin-top:7px;line-height:1.5">
+                Реферальное вознаграждение — 5% от подтверждённых пополнений приглашённых пользователей.
+            </div>
+            <div class="divider"></div>
+            <div class="row">
+                <span class="muted small">Приглашено</span>
+                <strong id="ref-count">0</strong>
+            </div>
+            <button class="primary-button" style="margin-top:14px" onclick="copyReferral()">Скопировать ссылку</button>
+        </div>
+
+        <div class="admin-box hidden" id="admin-box">
+            <div class="admin-title">ADMIN CONTROL</div>
+            <div class="small muted" style="margin-top:7px">Промо-баланс администратора</div>
+            <div class="balance-value" style="font-size:25px" id="promo-balance">$0.00</div>
+            <div class="notice">
+                Тестовые средства: доступны только для тестовых покупок, не являются реальными деньгами и не выводятся.
+            </div>
+            <button class="secondary-button" style="margin-top:13px" onclick="openModal('promo-modal')">
+                Увеличить промо-баланс
+            </button>
+        </div>
+    </section>
+
+    <!-- SUPPORT -->
+    <section class="page" id="page-support">
+        <div class="eyebrow">Помощь</div>
+        <h1>Поддержка</h1>
+        <div class="subtitle">Мы готовы помочь с вопросами по приложению.</div>
+
+        <div class="card" style="margin-top:22px">
+            <div class="row" style="justify-content:flex-start">
+                <div class="support-icon">✉</div>
+                <div>
+                    <strong>Служба поддержки</strong>
+                    <div class="muted small" style="margin-top:4px">Ответы через Telegram</div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="field-label">Ваше сообщение</div>
+            <textarea class="field" id="support-text" placeholder="Напишите ваше сообщение..."></textarea>
+            <button class="primary-button" style="margin-top:13px" onclick="sendSupport()">
+                Отправить сообщение
+            </button>
+        </div>
+    </section>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+    <button class="nav-button active" data-page="home" onclick="showPage('home')">
+        <span class="nav-icon">⌂</span>
+        Главная
+    </button>
+    <button class="nav-button" data-page="shop" onclick="showPage('shop')">
+        <span class="nav-icon">▦</span>
+        Магазин
+    </button>
+    <button class="nav-button" data-page="profile" onclick="showPage('profile')">
+        <span class="nav-icon">◉</span>
+        Профиль
+    </button>
+    <button class="nav-button" data-page="support" onclick="showPage('support')">
+        <span class="nav-icon">✉</span>
+        Поддержка
+    </button>
+</nav>
+
+<!-- DEPOSIT MODAL -->
+<div class="modal-backdrop" id="deposit-modal" onclick="backdropClose(event,'deposit-modal')">
+    <div class="modal">
+        <div class="row">
+            <div class="modal-title">Пополнение</div>
+            <button class="modal-close" onclick="closeModal('deposit-modal')">×</button>
+        </div>
+        <div class="muted small">Минимальная сумма — $5</div>
+
+        <div class="field-label">Сумма в USD</div>
+        <input class="field" id="deposit-amount" type="number" min="5" step="0.01" placeholder="Например, 10">
+
+        <button class="primary-button" style="margin-top:15px" onclick="createDeposit()">
+            Создать заявку
+        </button>
+
+        <div id="deposit-result" class="hidden">
+            <div class="divider"></div>
+            <div class="small muted">Переведите указанную сумму на адрес:</div>
+            <div class="address-box" id="deposit-address"></div>
+            <button class="copy-button" onclick="copyText(document.getElementById('deposit-address').textContent)">
+                Скопировать адрес
+            </button>
+            <div class="notice" id="deposit-info"></div>
+            <button class="secondary-button" style="margin-top:12px" onclick="checkDeposit()">
+                Проверить платёж
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div class="modal-backdrop" id="withdraw-modal" onclick="backdropClose(event,'withdraw-modal')">
+    <div class="modal">
+        <div class="row">
+            <div class="modal-title">Вывод средств</div>
+            <button class="modal-close" onclick="closeModal('withdraw-modal')">×</button>
+        </div>
+        <div class="muted small">Минимальная сумма — $50</div>
+
+        <div class="field-label">Сумма в USD</div>
+        <input class="field" id="withdraw-amount" type="number" min="50" step="0.01" placeholder="Например, 50">
+
+        <div class="field-label">TON-адрес получателя</div>
+        <input class="field" id="withdraw-wallet" placeholder="Введите TON-адрес">
+
+        <button class="primary-button" style="margin-top:15px" onclick="createWithdrawal()">
+            Отправить заявку
+        </button>
+    </div>
+</div>
+
+<!-- PROMO MODAL -->
+<div class="modal-backdrop" id="promo-modal" onclick="backdropClose(event,'promo-modal')">
+    <div class="modal">
+        <div class="row">
+            <div class="modal-title">Промо-баланс</div>
+            <button class="modal-close" onclick="closeModal('promo-modal')">×</button>
+        </div>
+        <div class="muted small">Добавление тестовых средств администратору</div>
+        <div class="field-label">Сумма в USD</div>
+        <input class="field" id="promo-amount" type="number" min="1" step="0.01" placeholder="Например, 100">
+        <button class="primary-button" style="margin-top:15px" onclick="addPromo()">
+            Добавить средства
+        </button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
+
+const initData = tg?.initData || "";
+const API = "";
+
+let me = null;
+let config = null;
+let referralLink = "";
+let tonRate = 0;
+let depositId = null;
+
+const quantities = {
+    mini: 1,
+    core: 1,
+    plus: 1,
+    pro: 1,
+    ultra: 1
+};
+
+const minerInfo = [
+    {id:"mini", name:"Flipper Mini", price:4.99, desc:"Компактная модель"},
+    {id:"core", name:"Flipper Core", price:14.99, desc:"Базовая модель"},
+    {id:"plus", name:"Flipper Plus", price:19.99, desc:"Расширенная модель"},
+    {id:"pro", name:"Flipper Pro", price:49.99, desc:"Профессиональная модель"},
+    {id:"ultra", name:"Flipper Ultra", price:99.99, desc:"Флагманская модель"}
+];
+
+async function api(path, method="GET", body=null) {
+    const headers = {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": initData
+    };
+
+    const options = {method, headers};
+
+    if (body !== null) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(API + path, options);
+
+    let data = {};
+    try {
+        data = await response.json();
+    } catch(e) {}
+
+    if (!response.ok) {
+        throw new Error(data.error || "Ошибка сервера");
+    }
+
+    return data;
+}
+
+function toast(message) {
+    const element = document.getElementById("toast");
+    element.textContent = message;
+    element.style.display = "block";
+
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => {
+        element.style.display = "none";
+    }, 2800);
+}
+
+function showPage(name) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById("page-" + name).classList.add("active");
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === name);
+    });
+
+    window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove("show");
+}
+
+function backdropClose(event,id) {
+    if (event.target.id === id) closeModal(id);
+}
+
+async function copyText(value) {
+    try {
+        await navigator.clipboard.writeText(value);
+        toast("Скопировано");
+    } catch(e) {
+        const input = document.createElement("textarea");
+        input.value = value;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+        toast("Скопировано");
+    }
+}
+
+function copyWallet() {
+    if (!config?.wallet) {
+        toast("Адрес пока недоступен");
+        return;
+    }
+    copyText(config.wallet);
+}
+
+function renderMiners() {
+    const container = document.getElementById("miner-list");
+
+    container.innerHTML = minerInfo.map(miner => `
+        <div class="miner-card">
+            <div class="miner-top">
+                <div class="miner-art">
+                    <div class="mini-chip"></div>
+                </div>
+                <div>
+                    <div class="miner-name">${miner.name}</div>
+                    <div class="miner-price">$${miner.price.toFixed(2)}</div>
+                    <div class="miner-description">${miner.desc}</div>
+                </div>
+            </div>
+            <div class="miner-bottom">
+                <div class="quantity">
+                    <button onclick="changeQuantity('${miner.id}',-1)">−</button>
+                    <span id="qty-${miner.id}">1</span>
+                    <button onclick="changeQuantity('${miner.id}',1)">+</button>
+                </div>
+                <button class="buy-button" onclick="buyMiner('${miner.id}')">Купить</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function changeQuantity(id,delta) {
+    quantities[id] = Math.max(1, Math.min(5, quantities[id] + delta));
+    document.getElementById("qty-" + id).textContent = quantities[id];
+}
+
+async function buyMiner(id) {
+    const quantity = quantities[id];
+
+    let currency = "ton";
+
+    if (me?.is_admin) {
+        const usePromo = confirm(
+            "Нажми OK, чтобы оплатить тестовым промо-балансом.\n" +
+            "Нажми Отмена, чтобы использовать обычный баланс TON."
+        );
+
+        if (usePromo) currency = "promo";
+    }
+
+    try {
+        const result = await api("/api/buy", "POST", {
+            model:id,
+            quantity,
+            currency
+        });
+
+        toast(result.message || "Покупка оформлена");
+        await refreshData();
+
+    } catch(error) {
+        toast(error.message);
+    }
+}
+
+async function createDeposit() {
+    const amount = Number(document.getElementById("deposit-amount").value);
+
+    if (!Number.isFinite(amount) || amount < 5) {
+        toast("Минимальное пополнение — $5");
+        return;
+    }
+
+    try {
+        const result = await api("/api/deposit", "POST", {
+            amount_usd:amount
+        });
+
+        depositId = result.id;
+
+        document.getElementById("deposit-address").textContent = result.wallet || "Адрес не настроен";
+
+        document.getElementById("deposit-info").textContent =
+            `Заявка №${result.id}. Ориентировочная сумма: ${Number(result.amount_ton).toFixed(4)} TON. После отправки платежа нажмите «Проверить платёж».`;
+
+        document.getElementById("deposit-result").classList.remove("hidden");
+
+        toast("Заявка создана");
+
+    } catch(error) {
+        toast(error.message);
+    }
+}
+
+async function checkDeposit() {
+    if (!depositId) {
+        toast("Сначала создай заявку");
+        return;
+    }
+
+    try {
+        const result = await api("/api/deposit/check", "POST", {
+            id:depositId
+        });
+
+        toast(result.message || "Запрос отправлен");
+
+    } catch(error) {
+        toast(error.message);
+    }
+}
+
+async function createWithdrawal() {
+    const amount = Number(document.getElementById("withdraw-amount").value);
+    const wallet = document.getElementById("withdraw-wallet").value.trim();
+
+    if (!Number.isFinite(amount) || amount < 50) {
+        toast("Минимальный вывод — $50");
+        return;
+    }
+
+    if (!wallet) {
+        toast("Укажи TON-адрес");
+        return;
+    }
+
+    try {
+        const result = await api("/api/withdraw", "POST", {
+            amount_usd:amount,
+            wallet
+        });
+
+        closeModal("withdraw-modal");
+        toast(result.message || "Заявка создана");
+        await refreshData();
+
+    } catch(error) {
+        toast(error.message);
+    }
+}
+
+async function sendSupport() {
+    const field = document.getElementById("support-text");
+    const message = field.value.trim();
+
+    if (!message) {
+        toast("Напиши сообщение");
+        return;
+    }
+
+    try {
+        const result = await api("/api/support", "POST", {message});
+
+        field.value = "";
+        toast(result.message || "Сообщение отправлено");
+
+    } catch(error) {
+        toast(error.message);
+    }
+}
+
+async function copyReferral() {
+    if (!referralLink) {
+        toast("Ссылка пока недоступна");
+        return;
+    }
+
+    await copyText(referralLink);
+}
+
+async function addPromo() {
+    const amount = Number(document.getElementById("promo-amount").value);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        toast("Укажи корректную сумму");
+        return;
+    }
+
+    try {
+        await api("/api/admin/promo", "POST", {amount});
+
+        closeModal("promo-modal");
+        document.getElementById("promo-amount").value = "";
+
+        toast("Промо-баланс увеличен");
+        await refreshData();
+
+    } catch(error) {
+        toast(error.message);
+    }
+}
+
+function renderMe() {
+    if (!me) return;
+
+    const balance = Number(me.balance_ton || 0);
+    const usd = Number(me.balance_usd || 0);
+
+    document.getElementById("home-balance").textContent =
+        balance.toFixed(4) + " TON";
+
+    document.getElementById("home-usd").textContent =
+        "≈ $" + usd.toFixed(2);
+
+    document.getElementById("wallet-balance").textContent =
+        balance.toFixed(4) + " TON";
+
+    document.getElementById("wallet-usd").textContent =
+        "≈ $" + usd.toFixed(2);
+
+    document.getElementById("profile-balance").textContent =
+        balance.toFixed(4) + " TON";
+
+    document.getElementById("profile-id").textContent =
+        "ID: " + me.id;
+
+    document.getElementById("profile-name").textContent =
+        me.first_name || me.username || "Пользователь";
+
+    document.getElementById("profile-avatar").textContent =
+        (me.first_name || "TF").slice(0,2).toUpperCase();
+
+    document.getElementById("profile-days").textContent =
+        me.days || 1;
+
+    const miners = me.miners || [];
+    const total = miners.reduce((sum,item) => sum + Number(item.quantity || 0), 0);
+
+    document.getElementById("miner-count").textContent = total + " шт.";
+
+    if (miners.length) {
+        document.getElementById("home-miners").innerHTML =
+            miners.map(item =>
+                `<div class="row" style="margin:8px 0">
+                    <span>${escapeHtml(item.name)}</span>
+                    <strong>×${Number(item.quantity)}</strong>
+                </div>`
+            ).join("");
+    } else {
+        document.getElementById("home-miners").textContent =
+            "У вас пока нет приобретённых серверов.";
+    }
+
+    const adminBox = document.getElementById("admin-box");
+
+    if (me.is_admin) {
+        adminBox.classList.remove("hidden");
+        document.getElementById("promo-balance").textContent =
+            "$" + Number(me.promo_balance || 0).toFixed(2);
+    } else {
+        adminBox.classList.add("hidden");
+    }
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+async function refreshData() {
+    try {
+        const results = await Promise.all([
+            api("/api/config"),
+            api("/api/me")
+        ]);
+
+        config = results[0];
+        me = results[1];
+        tonRate = Number(config.ton_rate || 0);
+
+        document.getElementById("wallet-address").textContent =
+            config.wallet || "TON-адрес не указан";
+
+        renderMe();
+
+        try {
+            const referral = await api("/api/referral");
+            referralLink = referral.link || "";
+            document.getElementById("ref-count").textContent =
+                referral.count || 0;
+        } catch(e) {
+            console.warn("Referral:", e);
+        }
+
+    } catch(error) {
+        console.error(error);
+        toast(error.message || "Не удалось загрузить данные");
+    }
+}
+
+async function init() {
+    renderMiners();
+
+    if (!initData) {
+        toast("Открой приложение через Telegram");
+        return;
+    }
+
+    await refreshData();
+}
+
+init();
+</script>
+</body>
+</html>
